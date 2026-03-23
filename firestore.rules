@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (matches Auth UID)
+    // Fields:
+    //   - uid: string (required) - Auth UID
+    //   - name: string (required) - Display name
+    //   - email: string (required) - Email address
+    //   - phone: string (optional)
+    //   - photoURL: string (optional)
+    //   - country: string (optional)
+    //   - language: string (optional)
+    //   - isSubscribed: boolean (optional)
+    //
+    // Collection: schedules
+    // Document ID: {scheduleId} (auto-generated)
+    // Fields:
+    //   - userId: string (required) - Owner UID
+    //   - fromDate: string (required) - YYYY-MM-DD
+    //   - activity: string (required) - Activity name
+    //   - ... other optional fields
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "healthciptaglobal@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email']) &&
+             data.uid is string && data.uid.size() > 0 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidSchedule(data) {
+      return data.keys().hasAll(['userId', 'fromDate', 'activity']) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.fromDate is string && data.fromDate.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.activity is string && data.activity.size() > 0 && data.activity.size() < 1000;
+    }
+
+    function isValidChatUsage(data) {
+      return data.keys().hasAll(['userId', 'date', 'count']) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.date is string && data.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.count is int;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if (isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role) || isAdmin();
+    }
+
+    match /schedules/{scheduleId} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidSchedule(request.resource.data);
+      allow update: if isDocOwner() && isValidSchedule(request.resource.data) || isAdmin();
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /chat_usage/{usageId} {
+      allow read: if isAuthenticated() && (usageId.startsWith(request.auth.uid)) || isAdmin();
+      allow create: if isAuthenticated() && isValidChatUsage(request.resource.data) && usageId == request.auth.uid + "_" + request.resource.data.date;
+      allow update: if isAuthenticated() && isValidChatUsage(request.resource.data) && (isAdmin() || (resource.data.userId == request.auth.uid && request.resource.data.count == resource.data.count + 1));
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

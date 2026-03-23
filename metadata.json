@@ -1,0 +1,5 @@
+{
+  "name": "Schedule Secretary",
+  "description": "A personal AI secretary to manage your schedule with Google Sheets and Drive integration.",
+  "requestFramePermissions": []
+}

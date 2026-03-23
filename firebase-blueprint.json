@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user profile information and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID from Firebase Auth" },
+        "name": { "type": "string", "description": "User's display name" },
+        "email": { "type": "string", "format": "email", "description": "User's email address" },
+        "phone": { "type": "string", "description": "User's phone number" },
+        "photoURL": { "type": "string", "description": "URL to user's profile photo" },
+        "country": { "type": "string", "description": "User's country code" },
+        "language": { "type": "string", "description": "User's preferred language" },
+        "isSubscribed": { "type": "boolean", "description": "Whether the user has a paid subscription" },
+        "googleDriveFolderId": { "type": "string", "description": "ID of the user's Google Drive folder" },
+        "googleSheetId": { "type": "string", "description": "ID of the user's Google Sheet" }
+      },
+      "required": ["uid", "name", "email"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Represents a single event or activity in the user's schedule",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the owner" },
+        "fromDate": { "type": "string", "description": "Start date in YYYY-MM-DD format" },
+        "toDate": { "type": "string", "description": "End date in YYYY-MM-DD format" },
+        "fromTime": { "type": "string", "description": "Start time" },
+        "toTime": { "type": "string", "description": "End time" },
+        "isAllDay": { "type": "boolean" },
+        "isMonthly": { "type": "boolean" },
+        "isWeekly": { "type": "boolean" },
+        "isDaily": { "type": "boolean" },
+        "activity": { "type": "string", "description": "Name of the activity" },
+        "location": { "type": "string" },
+        "description": { "type": "string" },
+        "expenses": { "type": "number" },
+        "income": { "type": "number" },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string" },
+              "type": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fromDate", "activity"]
+    },
+    "ChatUsage": {
+      "title": "Chat Usage",
+      "description": "Tracks daily chatbot usage per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "description": "YYYY-MM-DD" },
+        "count": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "count"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles"
+    },
+    "schedules/{scheduleId}": {
+      "schema": "Schedule",
+      "description": "Individual schedule entries"
+    },
+    "chat_usage/{usageId}": {
+      "schema": "ChatUsage",
+      "description": "Daily chat usage tracking"
+    }
+  }
+}

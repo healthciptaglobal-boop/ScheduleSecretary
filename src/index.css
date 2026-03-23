@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-left: env(safe-area-inset-left, 0px);
+    --safe-area-right: env(safe-area-inset-right, 0px);
+  }
+
+  body {
+    @apply bg-[#1a0b2e] text-white antialiased;
+    min-height: 100dvh;
+    padding-top: var(--safe-area-top);
+    padding-bottom: var(--safe-area-bottom);
+    padding-left: var(--safe-area-left);
+    padding-right: var(--safe-area-right);
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .custom-scrollbar-light::-webkit-scrollbar {
+    height: 6px;
+  }
+  .custom-scrollbar-light::-webkit-scrollbar-track {
+    background: #f8fafc;
+  }
+  .custom-scrollbar-light::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 10px;
+  }
+  .custom-scrollbar-light::-webkit-scrollbar-thumb:hover {
+    background: #cbd5e1;
+  }
+}
+
+/* Custom Calendar Styles for Dark Theme */
+.custom-calendar {
+  background: transparent !important;
+  color: white !important;
+}
+
+.custom-calendar .react-calendar__navigation button {
+  color: white !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  font-size: 0.8rem !important;
+}
+
+.custom-calendar .react-calendar__navigation button:enabled:hover,
+.custom-calendar .react-calendar__navigation button:enabled:focus {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+.custom-calendar .react-calendar__month-view__weekdays {
+  text-transform: uppercase !important;
+  font-weight: 900 !important;
+  font-size: 0.6rem !important;
+  letter-spacing: 0.2em !important;
+  color: #a855f7 !important; /* purple-500 */
+  padding-bottom: 1rem !important;
+}
+
+.custom-calendar .react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none !important;
+}
+
+.custom-calendar .react-calendar__tile {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-weight: 600 !important;
+}
+
+.custom-calendar .react-calendar__tile--now {
+  background: rgba(168, 85, 247, 0.2) !important;
+  color: #a855f7 !important;
+  border-radius: 12px !important;
+}
+
+.custom-calendar .react-calendar__tile--active {
+  background: linear-gradient(to bottom right, #9333ea, #4f46e5) !important;
+  color: white !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 15px -3px rgba(147, 51, 234, 0.3) !important;
+}
+
+.custom-calendar .react-calendar__tile:enabled:hover,
+.custom-calendar .react-calendar__tile:enabled:focus {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+.custom-calendar .react-calendar__month-view__days__day--neighboringMonth {
+  color: rgba(255, 255, 255, 0.2) !important;
+}
